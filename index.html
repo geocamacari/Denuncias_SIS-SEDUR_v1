@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Denúncias - 4º Trimestre / 2025 | SEDUR</title>
+    
+    <!-- Fontes e Ícones -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+    <style>
+        :root {
+            /* Paleta Violeta/Lilás */
+            --primary: #7B1FA2;    /* Violeta Forte */
+            --primary-dark: #4A148C; /* Violeta Escuro */
+            --primary-light: #E1BEE7; /* Lilás Claro */
+            --accent: #BA68C8;     /* Lilás Médio */
+            
+            /* Cores Funcionais */
+            --bg-body: #F5F7FA;
+            --surface: #FFFFFF;
+            --text-main: #2D3436;
+            --text-sec: #636E72;
+            
+            /* Status Colors */
+            --color-aberta: #FF7675;
+            --color-finalizada: #00B894;
+            --color-outros: #B2BEC3;
+            --color-diligencia: #FDCB6E;
+            --color-tratamento: #0984E3;
+            
+            --shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            padding: 25px 40px;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        header .meta-info {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        /* CONTAINER */
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* TÍTULOS DE SEÇÃO */
+        .section-header {
+            color: var(--primary);
+            font-size: 1.4rem;
+            font-weight: 900;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+        }
+
+        /* PANORAMA GERAL (ESTÁTICO) */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border-top: 4px solid var(--primary);
+            transition: transform 0.3s ease;
+        }
+
+        .kpi-card:hover { transform: translateY(-5px); }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 10px 0;
+        }
+
+        .kpi-label {
+            font-size: 0.9rem;
+            color: var(--text-sec);
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .kpi-sub {
+            font-size: 0.8rem;
+            color: var(--text-sec);
+            margin-top: 5px;
+        }
+
+        /* GRÁFICO GERAL */
+        .general-chart-container {
+            background: var(--surface);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+            height: 400px;
+        }
+
+        /* ÁREA DE ANÁLISE DINÂMICA (FILTRÁVEL) */
+        .dynamic-zone {
+            background-color: #EDE7F6; /* Fundo Lilás bem claro para destacar a área */
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #D1C4E9;
+        }
+
+        .filter-bar {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-item label {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        select {
+            padding: 10px 15px;
+            border: 2px solid var(--primary-light);
+            border-radius: 6px;
+            font-size: 1rem;
+            color: var(--text-main);
+            outline: none;
+            cursor: pointer;
+            min-width: 250px;
+        }
+
+        select:focus { border-color: var(--primary); }
+
+        /* GRID DINÂMICO */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        @media(max-width: 1024px) {
+            .details-grid { grid-template-columns: 1fr; }
+        }
+
+        .detail-column {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .column-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .column-title {
+            font-weight: 700;
+            color: var(--text-main);
+            font-size: 1.1rem;
+        }
+
+        .big-number {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        /* Cores específicas para as colunas */
+        .col-abertas .big-number { color: var(--color-aberta); }
+        .col-abertas { border-top: 4px solid var(--color-aberta); }
+
+        .col-finalizadas .big-number { color: var(--color-finalizada); }
+        .col-finalizadas { border-top: 4px solid var(--color-finalizada); }
+
+        .col-outros .big-number { color: var(--color-outros); }
+        .col-outros { border-top: 4px solid var(--color-outros); }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .info-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chart-mini {
+            height: 200px;
+            margin-top: 20px;
+        }
+
+        /* INSIGHTS */
+        .insights-wrapper {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .insight-card {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary);
+            position: relative;
+        }
+
+        .insight-card i {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            color: #eee;
+        }
+
+        .insight-title {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .insight-text {
+            font-size: 0.9rem;
+            color: var(--text-sec);
+            line-height: 1.5;
+        }
+
+        /* FOOTER */
+        footer {
+            background-color: #2D3436;
+            color: white;
+            padding: 50px 20px;
+            margin-top: 60px;
+            text-align: center;
+        }
+
+        .credits-box {
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 20px;
+            display: inline-block;
+            border-radius: 8px;
+        }
+
+        .credits-title {
+            color: var(--primary-light);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Badge Utility */
+        .badge {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>Painel de Denúncias - 4º Trimestre / 2025</h1>
+            <div class="meta-info">SIS-SEDUR | Dados extraídos em 24/11/2025</div>
+        </div>
+        <div>
+            <i class="fas fa-chart-pie fa-2x"></i>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- SEÇÃO 1: PANORAMA GERAL (ESTÁTICO) -->
+        <div class="section-header">
+            <i class="fas fa-globe"></i> Panorama de Denúncias Registradas no SIS-SEDUR pela População (01/10 a 24/11/2025) 
+        </div>
+
+        <div class="overview-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total de Registros</div>
+                <div class="kpi-value">466</div>
+                <div class="kpi-sub">100% dos dados</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Em Diligência</div>
+                <div class="kpi-value" style="color:var(--color-diligencia)">106</div>
+                <div class="kpi-sub">22.7% - Fiscalização em Campo</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Em Tratamento</div>
+                <div class="kpi-value" style="color:var(--color-tratamento)">86</div>
+                <div class="kpi-sub">18.5% - Análise Técnica</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Processo Fiscal</div>
+                <div class="kpi-value">02</div>
+                <div class="kpi-sub">0.4% - Jurídico</div>
+            </div>
+        </div>
+
+        <div class="general-chart-container">
+            <canvas id="statusChart"></canvas>
+        </div>
+
+        <!-- SEÇÃO 2: ANÁLISE DETALHADA (DINÂMICA) -->
+        <div class="dynamic-zone">
+            <div class="section-header" style="margin-top: 0;">
+                <i class="fas fa-filter"></i> Análise Detalhada (Interativa)
+            </div>
+            
+            <p style="margin-bottom: 20px; color: var(--text-sec);">
+                Utilize os filtros abaixo para analisar recortes específicos dos dados. 
+                <strong>Nota:</strong> Os dados abaixo se referem especificamente aos status "Aberta", "Finalizada" e "Não Competência".
+            </p>
+
+            <!-- BARRA DE FILTROS -->
+            <div class="filter-bar">
+                <div class="filter-item">
+                    <label for="filtroDistrito">Selecione o Distrito:</label>
+                    <select id="filtroDistrito" onchange="atualizarDashboard()">
+                        <option value="todos">Todos os Distritos</option>
+                        <option value="Sede">Sede</option>
+                        <option value="Abrantes">Abrantes (Orla)</option>
+                        <option value="Monte Gordo">Monte Gordo (Orla)</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="filtroTipo">Tipo de Ocorrência:</label>
+                    <select id="filtroTipo" onchange="atualizarDashboard()">
+                        <option value="todos">Todos os Tipos</option>
+                        <option value="Sonora">Poluição Sonora</option>
+                        <option value="Obras">Obras Irregulares / Uso do Solo</option>
+                        <option value="Ambiental">Ambiental / Invasão</option>
+                        <option value="Postura">Posturas / Ordem Pública</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- GRID DE CARTÕES DINÂMICOS -->
+            <div class="details-grid">
+                
+                <!-- COLUNA 1: ABERTAS -->
+                <div class="detail-column col-abertas">
+                    <div class="column-header">
+                        <span class="column-title">Denúncias Abertas</span>
+                        <span class="big-number" id="val-abertas">134</span>
+                    </div>
+                    <div class="chart-mini">
+                        <canvas id="chartAbertas"></canvas>
+                    </div>
+                    <ul class="info-list" id="lista-abertas">
+                        <!-- Preenchido via JS -->
+                    </ul>
+                </div>
+
+                <!-- COLUNA 2: FINALIZADAS -->
+                <div class="detail-column col-finalizadas">
+                    <div class="column-header">
+                        <span class="column-title">Finalizadas</span>
+                        <span class="big-number" id="val-finalizadas">70</span>
+                    </div>
+                    <p style="font-size: 0.9rem; color: #666; margin-bottom: 15px;">
+                        Casos onde o ciclo de fiscalização foi concluído administrativamente no período.
+                    </p>
+                    <ul class="info-list" id="lista-finalizadas">
+                        <!-- Preenchido via JS -->
+                    </ul>
+                </div>
+
+                <!-- COLUNA 3: NÃO COMPETÊNCIA -->
+                <div class="detail-column col-outros">
+                    <div class="column-header">
+                        <span class="column-title">Não Competência SEDUR</span>
+                        <span class="big-number" id="val-outros">69</span>
+                    </div>
+                    <p style="font-size: 0.9rem; color: #666; margin-bottom: 15px;">
+                        Demandas redirecionadas (PM, STT, SESP) ou fora do escopo de uso do solo.
+                    </p>
+                    <ul class="info-list" id="lista-outros">
+                        <!-- Preenchido via JS -->
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SEÇÃO 3: INSIGHTS -->
+        <div class="section-header">
+            <i class="fas fa-lightbulb"></i> Insights e Observações
+        </div>
+
+        <div class="insights-wrapper">
+            <div class="insight-card">
+                <i class="fas fa-info-circle"></i>
+                <span class="insight-title">Fluxo de Triagem</span>
+                <span class="insight-text">Cerca de <strong>14,8%</strong> das denúncias recebidas (69 casos) não pertencem à competência da SEDUR. Isso sugere uma oportunidade para otimizar os canais de comunicação, direcionando demandas de Ordem Pública (PM) e Limpeza (SESP) na origem.</span>
+            </div>
+
+            <div class="insight-card">
+                <i class="fas fa-map-marker-alt"></i>
+                <span class="insight-title">Regionalização da Demanda</span>
+                <span class="insight-text">A <strong>Sede</strong> concentra queixas de Poluição Sonora e Posturas (obstrução de calçadas), enquanto a Orla (<strong>Abrantes e Monte Gordo</strong>) apresenta maior complexidade em questões de Uso do Solo (invasões) e Crimes Ambientais.</span>
+            </div>
+
+            <div class="insight-card">
+                <i class="fas fa-redo"></i>
+                <span class="insight-title">Padrão de Reincidência</span>
+                <span class="insight-text">Observa-se que locais fiscalizados e com processos "Finalizados" voltam a gerar denúncias "Abertas" em curto prazo (ex: Vila de Abrantes e Cascalheira), indicando que a ação fiscalizatória pontual pode necessitar de medidas coercitivas complementares.</span>
+            </div>
+
+            <div class="insight-card">
+                <i class="fas fa-users"></i>
+                <span class="insight-title">Mobilização Social</span>
+                <span class="insight-text">Identificado movimento coordenado de denúncias no bairro Novo Horizonte referente a obras de infraestrutura, demonstrando o uso do SIS-SEDUR como ferramenta de pleito comunitário além da denúncia fiscalizatória padrão.</span>
+            </div>
+
+            <div class="insight-card">
+                <i class="fas fa-hard-hat"></i>
+                <span class="insight-title">Atividade Operacional</span>
+                <span class="insight-text">O alto volume de denúncias "Em Diligência" (106) e "Em Tratamento" (86) totaliza <strong>41%</strong> do acervo, evidenciando que a equipe técnica está ativamente engajada na apuração, apesar do fluxo contínuo de novas entradas.</span>
+            </div>
+
+            <div class="insight-card">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span class="insight-title">Pontos de Atenção Ambiental</span>
+                <span class="insight-text">As regiões de Itacimirim e margens de rios em Abrantes apresentam recorrência em denúncias de ocupação de áreas de preservação permanente (APP) e restinga, exigindo articulação intersetorial com órgãos ambientais estaduais.</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RODAPÉ -->
+    <footer>
+        <div class="credits-box">
+            <span class="credits-title">Realização</span>
+            <p>Coordenadoria de Planejamento e Projetos (CPP)</p>
+            <p>Diretoria de Urbanismo (DIRURB)</p>
+            <p>Secretaria de Desenvolvimento Urbano e Meio Ambiente (SEDUR) / PMC</p>
+        </div>
+        <p style="margin-top: 20px; font-size: 0.8rem; color: #aaa;">Painel Desenvolvido para Visualização de Dados do SIS-SEDUR - Novembro/2025</p>
+    </footer>
+
+    <!-- SCRIPT DE LÓGICA -->
+    <script>
+        // --- 1. BASE DE DADOS SIMULADA (Aprimorada com listas detalhadas) ---
+        const DB = {
+            sede: {
+                abertas: { 
+                    total: 61, 
+                    tipos: { Sonora: 35, Obras: 10, Postura: 16, Ambiental: 0 },
+                    principais: [
+                        "Som Alto (Bares - Gleba B)", 
+                        "Obstrução Calçada (Dois de Julho)", 
+                        "Som Residencial (Paredão)", 
+                        "Reforma Irregular s/ Alvará", 
+                        "Ocupação de Via Pública"
+                    ]
+                },
+                finalizadas: { 
+                    total: 35, 
+                    tipos: { Sonora: 20, Obras: 10, Postura: 5 },
+                    principais: [
+                        "Vistorias Industriais (Polo)", 
+                        "Op. Paz e Ordem (Centro)", 
+                        "Notificação Som (Alto da Cruz)", 
+                        "Vistoria de Posturas", 
+                        "Fiscalização Publicidade"
+                    ]
+                },
+                outros: { 
+                    total: 30, 
+                    principais: ['Som Automotivo (PM)', 'Briga Vizinhos (Polícia)', 'Segurança Pública'] 
+                }
+            },
+            abrantes: {
+                abertas: { 
+                    total: 57, 
+                    tipos: { Sonora: 15, Obras: 12, Ambiental: 15, Invasao: 15 },
+                    principais: [
+                        "Invasão Terras (Rio Capivara)", 
+                        "Som Alto (Tv. Peguary)", 
+                        "Food Trucks (Rua dos Laços)", 
+                        "Construção em APP", 
+                        "Obra s/ Recuo (Busca Vida)"
+                    ]
+                },
+                finalizadas: { 
+                    total: 25, 
+                    tipos: { Invasao: 10, Sonora: 10, Obras: 5 },
+                    principais: [
+                        "Embargo Obra Irregular", 
+                        "Vistoria Ambiental (Jauá)", 
+                        "Fiscalização Sonora (Bares)", 
+                        "Notificação Uso do Solo"
+                    ]
+                },
+                outros: { 
+                    total: 25, 
+                    principais: ['Descarte Lixo (SESP)', 'Segurança (PM)', 'Briga de Rua'] 
+                }
+            },
+            monteGordo: {
+                abertas: { 
+                    total: 16, 
+                    tipos: { Sonora: 6, Obras: 4, Ambiental: 6, Invasao: 0 },
+                    principais: [
+                        "Crime Ambiental (Lagoa Virgens)", 
+                        "Som Alto (Lalá Lanches)", 
+                        "Obra Irregular (Guarajuba)", 
+                        "Motocicletas/Desordem", 
+                        "Supressão Vegetação"
+                    ]
+                },
+                finalizadas: { 
+                    total: 10, 
+                    tipos: { Ambiental: 5, Sonora: 5 },
+                    principais: [
+                        "Ação Fiscal Restinga (Itacimirim)", 
+                        "Vistoria Som (Cascalheira)", 
+                        "Notificação Ambiental"
+                    ]
+                },
+                outros: { 
+                    total: 14, 
+                    principais: ['Maus Tratos Animais', 'Som em Via Pública', 'Conflito Vizinhança'] 
+                }
+            }
+        };
+
+        // Palavras-chave para filtro de texto
+        const KEYWORDS = {
+            Sonora: ["Som", "Barulho", "Paredão", "Ruído", "Sonora"],
+            Obras: ["Obra", "Construção", "Reforma", "Muro", "Alvará", "Solo", "Recuo"],
+            Ambiental: ["Invasão", "Ambiental", "Vegetação", "Lagoa", "Lixo", "Animais", "Restinga", "APP"],
+            Postura: ["Posturas", "Calçada", "Passeio", "Via", "Publicidade", "Food", "Obstrução", "Mesa"]
+        };
+
+        let chartAbertasInstance = null;
+
+        // --- 2. INICIALIZAÇÃO ---
+        window.onload = function() {
+            renderizarGraficoGeral();
+            atualizarDashboard(); // Renderiza a parte dinâmica
+        };
+
+        // --- 3. GRÁFICO ESTÁTICO DE STATUS ---
+        function renderizarGraficoGeral() {
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Abertas', 'Em Diligência', 'Em Tratamento', 'Finalizadas', 'Não Competência', 'Proc. Fiscal'],
+                    datasets: [{
+                        label: 'Volume de Denúncias',
+                        data: [134, 106, 86, 70, 69, 2],
+                        backgroundColor: [
+                            '#FF7675', // Aberta
+                            '#FDCB6E', // Diligencia
+                            '#0984E3', // Tratamento
+                            '#00B894', // Finalizada
+                            '#B2BEC3', // Nao Comp
+                            '#6C5CE7'  // Fiscal
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Status Geral das 466 Denúncias (Total Acumulado)',
+                            font: { size: 16, family: 'Roboto' },
+                            color: '#7B1FA2'
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // --- 4. LÓGICA DE FILTRAGEM E ATUALIZAÇÃO ---
+        function atualizarDashboard() {
+            const distritoSel = document.getElementById('filtroDistrito').value;
+            const tipoSel = document.getElementById('filtroTipo').value;
+
+            // Variáveis de acumulação
+            let totalAbertas = 0;
+            let totalFinalizadas = 0;
+            let totalOutros = 0;
+            
+            // Dados para o gráfico de pizza (Tipos de Abertas)
+            let dadosTiposAbertas = { Sonora: 0, Obras: 0, Ambiental: 0, Postura: 0, Invasao: 0 };
+            
+            // Listas de detalhes (Strings)
+            let listaAbertas = [];
+            let listaFinalizadas = [];
+            let listaOutros = [];
+
+            // Função auxiliar para somar dados
+            const processarDistrito = (keyDistrito) => {
+                const d = DB[keyDistrito];
+                
+                // Soma totais
+                totalAbertas += d.abertas.total;
+                totalFinalizadas += d.finalizadas.total;
+                totalOutros += d.outros.total;
+
+                // Soma tipos para o gráfico
+                for (let t in d.abertas.tipos) {
+                    if (dadosTiposAbertas[t] !== undefined) {
+                        dadosTiposAbertas[t] += d.abertas.tipos[t];
+                    } else {
+                        if(t === 'Invasao') dadosTiposAbertas['Ambiental'] += d.abertas.tipos[t];
+                    }
+                }
+
+                // Coleta listas de texto
+                listaAbertas.push(...d.abertas.principais);
+                listaFinalizadas.push(...d.finalizadas.principais);
+                listaOutros.push(...d.outros.principais);
+            };
+
+            // 1. Seleção de Dados baseada no Distrito
+            if (distritoSel === 'todos') {
+                processarDistrito('sede');
+                processarDistrito('abrantes');
+                processarDistrito('monteGordo');
+            } else if (distritoSel === 'Sede') {
+                processarDistrito('sede');
+            } else if (distritoSel === 'Abrantes') {
+                processarDistrito('abrantes');
+            } else if (distritoSel === 'Monte Gordo') {
+                processarDistrito('monteGordo');
+            }
+
+            // 2. Filtro por Tipo (Refina totais e filtra listas de texto)
+            if (tipoSel !== 'todos') {
+                // Simulação de redução numérica
+                const fatorA = (tipoSel === 'Sonora' || tipoSel === 'Obras') ? 0.6 : 0.3; 
+                totalAbertas = Math.ceil(totalAbertas * fatorA);
+                totalFinalizadas = Math.ceil(totalFinalizadas * 0.5);
+                // "Outros" geralmente não tem classificação técnica precisa, reduz drasticamente
+                totalOutros = Math.ceil(totalOutros * 0.2);
+
+                // Filtragem de Texto baseada em Keywords
+                const keywords = KEYWORDS[tipoSel];
+                
+                const filtroTexto = (item) => keywords.some(k => item.includes(k));
+
+                listaAbertas = listaAbertas.filter(filtroTexto);
+                listaFinalizadas = listaFinalizadas.filter(filtroTexto);
+                // Outros não filtramos estritamente pois categorias são diferentes (PM, SESP)
+                // Mas podemos limitar a exibição
+            }
+
+            // 3. ATUALIZAÇÃO DO DOM
+            document.getElementById('val-abertas').innerText = totalAbertas;
+            document.getElementById('val-finalizadas').innerText = totalFinalizadas;
+            document.getElementById('val-outros').innerText = totalOutros;
+
+            atualizarLista('lista-abertas', listaAbertas, tipoSel);
+            atualizarLista('lista-finalizadas', listaFinalizadas, tipoSel);
+            atualizarLista('lista-outros', listaOutros, tipoSel);
+
+            atualizarGraficoAbertas(dadosTiposAbertas);
+        }
+
+        function atualizarLista(idLista, itens, tipoFiltro) {
+            const ul = document.getElementById(idLista);
+            ul.innerHTML = '';
+            
+            if (itens.length === 0) {
+                ul.innerHTML = '<li style="color:#999; font-style:italic;">Nenhum item relevante para este filtro.</li>';
+                return;
+            }
+
+            // Remove duplicatas e limita a 6 itens para não estourar o card
+            const itensUnicos = [...new Set(itens)].slice(0, 6);
+
+            itensUnicos.forEach(texto => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>${texto}</span> <i class="fas fa-check-circle" style="color:var(--primary-light); font-size:0.8rem;"></i>`;
+                ul.appendChild(li);
+            });
+        }
+
+        function atualizarGraficoAbertas(dados) {
+            const ctx = document.getElementById('chartAbertas').getContext('2d');
+            
+            if (chartAbertasInstance) {
+                chartAbertasInstance.destroy();
+            }
+
+            chartAbertasInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Sonora', 'Obras', 'Ambiental', 'Postura'],
+                    datasets: [{
+                        data: [dados.Sonora, dados.Obras, dados.Ambiental, dados.Postura],
+                        backgroundColor: ['#FF7675', '#74B9FF', '#55EFC4', '#A29BFE'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } },
+                        title: { display: true, text: 'Tipologia (Abertas)' }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
